@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<root>
+    <dane>
+        <Nazwa>Lokalna Firma Testowa</Nazwa>
+        <Nip>{{nip}}</Nip>
+        <Wojewodztwo>Mazowieckie</Wojewodztwo>
+        <Miejscowosc>Warszawa</Miejscowosc>
+        <KodPocztowy>00-001</KodPocztowy>
+        <Ulica>Testowa 1</Ulica>
+    </dane>
+</root>

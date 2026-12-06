@@ -3,6 +3,7 @@ package org.yaroslaavl.userservice.config;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.GrantedAuthority;
@@ -13,6 +14,7 @@ import org.yaroslaavl.userservice.config.converter.KeyCloakAuthenticationRoleCon
 import java.util.Collection;
 
 @Slf4j
+@EnableScheduling
 @Configuration
 public class SecurityConfig {
 

@@ -1,20 +1,46 @@
+server:
+  port: 8080
+
 spring:
-  cloud:
-    consul:
-      host: localhost
-      port: 8500
-      discovery:
-        enabled: true
-      config:
-        enabled: true
-        format: yaml
-  config:
-    import: 'consul:'
   application:
     name: user-service
-cxf:
-  path: /services
-  jaxws:
-    skipFaultLogging: false
-    endpoint:
-      soap-binding-enabled: true
+  flyway:
+    enabled: true
+    create-schemas: true
+    baseline-on-migrate: true
+    default-schema: user_data
+    locations: classpath:db/migration
+  jpa:
+    hibernate:
+      ddl-auto: none
+      database-platform: org.hibernate.dialect.PostgreSQLDialect
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: user_data
+
+bucket:
+  folder: company-image/{0}
+
+rabbitmq:
+  user:
+    exchange: user-exchange
+    queues:
+      dead-letter:
+        queue:
+          name: user-dlq
+      start:
+        name: user-queue
+        routing-key: user-routing-key
+        arguments:
+          x-dead-letter-exchange: user-dlx-exchange
+          x-dead-letter-routing-key: user-dlq-routing-key
+          x-message-ttl: 60000
+          x-max-length: 1000
+
+minio:
+  bucket-name: ${MINIO_BUCKET_NAME:company-bucket}
+
+token:
+  signing:
+    key: ${JWT_SIGNING_KEY}

@@ -26,6 +26,7 @@ import org.yaroslaavl.userservice.exception.RecruiterRequestCreatedException;
 import org.yaroslaavl.userservice.mapper.RecruiterRegistrationRequestMapper;
 import org.yaroslaavl.userservice.service.RecruiterRegistrationRequestService;
 import org.yaroslaavl.userservice.service.SecurityContextService;
+import org.yaroslaavl.userservice.service.outbox.DomainEventPublisher;
 import org.yaroslaavl.userservice.util.NotificationStore;
 
 import java.time.LocalDate;
@@ -42,7 +43,7 @@ public class RecruiterRegistrationRequestServiceImpl implements RecruiterRegistr
     private final RecruiterRegistrationRequestRepository recruiterRegistrationRequestRepository;
     private final SecurityContextService securityContextService;
     private final UserRepository userRepository;
-    private final UserEventPublisher publisher;
+    private final DomainEventPublisher publisher;
 
     /**
      * Creates a recruiter registration request for the given company and recruiter.
@@ -117,7 +118,7 @@ public class RecruiterRegistrationRequestServiceImpl implements RecruiterRegistr
             request.setReviewedBy(manager);
             request.setReviewedAt(LocalDateTime.now());
             recruiterRegistrationRequestRepository.save(request);
-            publisher.publishUserEvent(NotificationStore.recruiterRegistrationApprove(request.getRecruiter()));
+            publisher.saveEvent(NotificationStore.recruiterRegistrationApprove(request.getRecruiter()));
         }
     }
 

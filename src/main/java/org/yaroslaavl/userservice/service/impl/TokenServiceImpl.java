@@ -25,6 +25,7 @@ import org.yaroslaavl.userservice.exception.EntityNotFoundException;
 import org.yaroslaavl.userservice.exception.UserAccountStatusException;
 import org.yaroslaavl.userservice.exception.UserVerificationNotAcceptedException;
 import org.yaroslaavl.userservice.service.TokenService;
+import org.yaroslaavl.userservice.service.outbox.DomainEventPublisher;
 import org.yaroslaavl.userservice.util.NotificationStore;
 
 import java.text.MessageFormat;
@@ -45,7 +46,7 @@ public class TokenServiceImpl implements TokenService {
     private final UserRepository userRepository;
     private final RestTemplate restTemplate;
     private final StringRedisTemplate redisTemplate;
-    private final UserEventPublisher  eventPublisher;
+    private final DomainEventPublisher publisher;
 
     private static final String LOCKER_REDIS_KEY = "login:fail:{0}";
     private static final String KeyCloakAuthTokenUrl = "http://localhost:9090/realms/{0}/protocol/openid-connect/token";
@@ -118,7 +119,7 @@ public class TokenServiceImpl implements TokenService {
             if (!user.getIsTemporaryBlocked()) {
                 user.setIsTemporaryBlocked(true);
                 userRepository.saveAndFlush(user);
-                eventPublisher.publishUserEvent(NotificationStore.userBlockNotification(user, BLOCK_TIME.toString()));
+                publisher.saveEvent(NotificationStore.userBlockNotification(user, BLOCK_TIME.toString()));
             }
 
             throw new UserAccountStatusException("User is temporarily blocked");

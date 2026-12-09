@@ -2,57 +2,38 @@ package org.yaroslaavl.userservice.broker;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.amqp.rabbit.connection.CorrelationData;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.SendResult;
 import org.springframework.stereotype.Component;
 import org.yaroslaavl.userservice.broker.dto.EventDto;
 
-import java.util.concurrent.ExecutionException;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 
 @Slf4j
 @Component
 @RequiredArgsConstructor
 public class UserEventPublisher {
 
-    private final RabbitTemplate rabbitTemplate;
+    @Value("${kafka.topics.notification}")
+    private String notificationTopic;
 
-    @Value("${rabbitmq.user.exchange}")
-    public String exchange;
-
-    @Value("${rabbitmq.user.queues.start.routing-key}")
-    public String routingKey;
+    private final KafkaTemplate<String, EventDto> kafkaTemplate;
 
     public void publishUserEvent(EventDto event) {
         log.info("Publishing user event for notification {}", event.eventID());
-        CorrelationData correlation = new CorrelationData();
-        rabbitTemplate.convertAndSend(exchange, routingKey, event, correlation);
 
-        try {
-            var confirm = correlation.getFuture()
-                    .get(10, TimeUnit.SECONDS);
-
-            if (correlation.getReturned() != null) {
-                throw new IllegalStateException(
-                        "Message returned: "
-                                + correlation.getReturned().getReplyText()
-                );
-            }
-
-            if (!confirm.isAck()) {
-                throw new IllegalStateException(
-                        "Publication rejected: " + confirm.getReason()
-                );
-            }
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
-            throw new IllegalStateException("Publication interrupted", e);
-        } catch (ExecutionException | TimeoutException e) {
-            throw new IllegalStateException(
-                    "Publication confirmation failed", e
-            );
-        }
+        CompletableFuture<SendResult<String, EventDto>> future = kafkaTemplate.send(notificationTopic, event.notification().targetUserId(), event)
+                .whenComplete((result, exception) -> {
+                    if (exception != null) {
+                        log.error("Failed to publish event {}",
+                                event.eventID(), exception);
+                    } else {
+                        log.info("Event {} published successfully",
+                                event.eventID());
+                    }
+                });
+        future.orTimeout(10, TimeUnit.SECONDS).join();
     }
 }

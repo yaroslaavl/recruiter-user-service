@@ -22,21 +22,11 @@ spring:
 bucket:
   folder: company-image/{0}
 
-rabbitmq:
-  user:
-    exchange: user-exchange
-    queues:
-      dead-letter:
-        queue:
-          name: user-dlq
-      start:
-        name: user-queue
-        routing-key: user-routing-key
-        arguments:
-          x-dead-letter-exchange: user-dlx-exchange
-          x-dead-letter-routing-key: user-dlq-routing-key
-          x-message-ttl: 60000
-          x-max-length: 1000
+kafka:
+  replicas: ${KAFKA_REPLICAS}
+  partitions: ${KAFKA_PARTITIONS}
+  topics:
+    notification: user-notification-created-event
 
 minio:
   bucket-name: ${MINIO_BUCKET_NAME:company-bucket}

@@ -1,0 +1,49 @@
+spring:
+  kafka:
+    bootstrap-servers: localhost:9092,localhost:9094
+    producer:
+      acks: all
+      retries: 10
+      properties:
+        enable:
+          idempotence: true
+        spring.json.type.mapping: user-notification:org.yaroslaavl.userservice.broker.dto.EventDto
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+  data:
+    redis:
+      host: localhost
+      port: 6379
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER_URI:http://localhost:9090/realms/recruiter-app}
+  datasource:
+    url: jdbc:postgresql://localhost:5432/recruiter-app
+    username: postgres
+    password: postgres
+    driver-class-name: org.postgresql.Driver
+
+minio:
+  internal-url: ${MINIO_INTERNAL_URL:http://localhost:9000}
+  public-url: ${MINIO_PUBLIC_URL:http://localhost:9000}
+  accessKey: ${MINIO_ACCESS_KEY:admin}
+  secretKey: ${MINIO_SECRET_KEY:password}
+
+gus:
+  client_key: ${GUS_CLIENT_KEY:test}
+
+keycloak:
+  main_app:
+    realm: recruiter-app
+    client_id: recruiter-app
+    client_secret: ${KEYCLOAK_MAIN_CLIENT_SECRET}
+    urls:
+      auth: http://localhost:9090
+  user-service:
+    realm: recruiter-app
+    client_id: user-service
+    client_secret: ${KEYCLOAK_USER_CLIENT_SECRET}
+    urls:
+      token: http://localhost:9090/realms/recruiter-app/protocol/openid-connect/token

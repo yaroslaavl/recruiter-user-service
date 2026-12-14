@@ -1,15 +1,17 @@
 spring:
   kafka:
     bootstrap-servers: ${KAFKA_FIRST_BROKER:localhost:9092},${KAFKA_SECOND_BROKER:localhost:9094}
+    properties:
+      schema.registry.url: ${SCHEMA_REGISTRY_URL}
     producer:
       acks: all
       retries: 10
       properties:
         enable:
           idempotence: true
-        spring.json.type.mapping: user-notification:org.yaroslaavl.userservice.broker.dto.EventDto
+        avro.remove.java.properties: true
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
-      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      value-serializer: io.confluent.kafka.serializers.KafkaAvroSerializer
   data:
     redis:
       host: localhost

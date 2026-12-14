@@ -1,11 +1,12 @@
 package org.yaroslaavl.userservice.service.outbox;
 
+import app.eventcontract.util.AvroRecordFields;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.yaroslaavl.userservice.broker.dto.NotificationDto;
+import org.yaroslaavl.eventcontract.avro.Notification;
 import org.yaroslaavl.userservice.database.entity.Outbox;
 import org.yaroslaavl.userservice.database.repository.OutboxRepository;
 
@@ -18,11 +19,11 @@ public class DomainEventPublisher {
     private final OutboxRepository repository;
     private final ObjectMapper objectMapper;
 
-    public void saveEvent(NotificationDto notification) {
+    public void saveEvent(Notification notification) {
 
         try {
             repository.save(Outbox.builder()
-                    .payload(objectMapper.writeValueAsString(notification))
+                    .payload(objectMapper.writeValueAsString(AvroRecordFields.fromAvroRecordtoMap(notification)))
                     .attemptCount(1)
                     .build());
         } catch (JsonProcessingException e) {

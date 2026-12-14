@@ -12,8 +12,6 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
 import org.springframework.web.client.RestTemplate;
-import org.yaroslaavl.userservice.broker.UserEventPublisher;
-import org.yaroslaavl.userservice.broker.dto.NotificationDto;
 import org.yaroslaavl.userservice.database.entity.Recruiter;
 import org.yaroslaavl.userservice.database.entity.User;
 import org.yaroslaavl.userservice.database.entity.enums.user.AccountStatus;
@@ -29,7 +27,6 @@ import org.yaroslaavl.userservice.service.outbox.DomainEventPublisher;
 import org.yaroslaavl.userservice.util.NotificationStore;
 
 import java.text.MessageFormat;
-import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 @Slf4j
